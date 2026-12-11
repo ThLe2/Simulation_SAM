@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le salaire annuel moyen (SAM) — Simulateur pédagogique — TMK Performances</title>
+<style>
+  :root{
+    --prune:#8C1E70; --prune-dark:#5E1349; --prune-light:#F4E6EE;
+    --gris:#3C3C3C; --gris-moyen:#8A7A85; --border:#E8DCE5;
+    --ok:#0F6E56; --ok-bg:#E1F5EE; --plaf-bg:#FBEAF0; --plaf-fg:#993556;
+    --ecart:#6b6b6b; --ecart-bg:#F1EFE8;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif; color:var(--gris);
+       background:#faf7f9; line-height:1.55; padding:0 0 3rem;}
+  .wrap{max-width:920px; margin:0 auto; padding:0 20px;}
+  header{background:var(--prune-dark); color:#fff; padding:22px 0; margin-bottom:24px;}
+  header .wrap{display:flex; align-items:baseline; justify-content:space-between; gap:16px; flex-wrap:wrap;}
+  header h1{font-size:22px; margin:0; font-weight:600;}
+  header .sub{font-size:14px; color:var(--prune-light); margin-top:4px;}
+  header .brand{font-size:13px; color:var(--prune-light); letter-spacing:.5px;}
+  h2{color:var(--prune-dark); font-size:18px; border-bottom:2px solid var(--prune); padding-bottom:6px; margin:28px 0 14px;}
+  .intro{background:#fff; border:1px solid var(--border); border-radius:12px; padding:16px 18px; font-size:15px;}
+  .intro b{color:var(--prune-dark);}
+  .rules{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px; margin:14px 0 4px;}
+  .rule{background:#fff; border:1px solid var(--border); border-left:4px solid var(--prune); border-radius:0 8px 8px 0; padding:12px 14px; font-size:14px;}
+  .rule b{color:var(--prune-dark);}
+  .src{display:inline-flex; align-items:center; gap:7px; font-size:12.5px; padding:5px 11px; border-radius:20px; font-weight:600;}
+  .src .dot{width:8px; height:8px; border-radius:50%;}
+  .src.supabase{background:#E1F5EE; color:#0F6E56;} .src.supabase .dot{background:#0F6E56;}
+  .src.secours{background:#FAEEDA; color:#854F0B;} .src.secours .dot{background:#BA7517;}
+  .src.load{background:#eee; color:#555;} .src.load .dot{background:#999;}
+  table{width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--border);
+        border-radius:12px; overflow:hidden; font-size:14px;}
+  thead th{background:var(--prune-dark); color:#fff; font-weight:600; text-align:right; padding:10px 12px; font-size:13px;}
+  thead th.l{text-align:left;}
+  tbody td{padding:8px 12px; text-align:right; border-top:1px solid var(--border);}
+  tbody td.l{text-align:left;}
+  tbody tr.ecart{color:var(--ecart); background:#fbfaf7;}
+  input.sal{width:104px; text-align:right; padding:6px 8px; border:1px solid #d9cede; border-radius:6px;
+            font-size:14px; font-family:inherit; color:var(--gris); background:#fffdff;}
+  input.sal:focus{outline:none; border-color:var(--prune); box-shadow:0 0 0 2px var(--prune-light);}
+  .badge{display:inline-block; font-size:12px; padding:3px 9px; border-radius:6px; white-space:nowrap;}
+  .b-reel{background:var(--ok-bg); color:var(--ok);}
+  .b-plaf{background:var(--plaf-bg); color:var(--plaf-fg);}
+  .b-ecart{background:var(--ecart-bg); color:#555;}
+  .cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; margin:20px 0 6px;}
+  .card{background:#fff; border:1px solid var(--border); border-radius:12px; padding:16px 18px;}
+  .card .lab{font-size:13px; color:var(--gris-moyen);}
+  .card .val{font-size:26px; font-weight:600; color:var(--gris); margin-top:2px;}
+  .card.sam{background:var(--plaf-bg); border-color:#f0cddc;}
+  .card.sam .lab{color:var(--plaf-fg);} .card.sam .val{color:var(--prune-dark);}
+  .toolbar{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:14px 0;}
+  button.reset{background:#fff; border:1px solid var(--prune); color:var(--prune-dark); padding:8px 14px;
+               border-radius:8px; font-size:14px; cursor:pointer; font-family:inherit;}
+  button.reset:hover{background:var(--prune-light);}
+  .note{font-size:12.5px; color:var(--gris-moyen); margin-top:16px;}
+  footer{margin-top:28px; padding-top:12px; border-top:1px solid var(--border); text-align:center;
+         font-size:12px; color:var(--gris-moyen);}
+  .err{display:none; background:#FCEBEB; color:#A32D2D; border:1px solid #f0c5c5; border-radius:8px;
+       padding:8px 12px; font-size:13px; margin:10px 0;}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div>
+      <h1>Le salaire annuel moyen (SAM)</h1>
+      <div class="sub">Retraite de base — simulateur pédagogique</div>
+    </div>
+    <div class="brand">TMK Performances</div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="intro">
+    Le <b>salaire annuel moyen (SAM)</b> est la moyenne des salaires bruts des <b>25 meilleures années</b>
+    de carrière. Modifiez les salaires ci-dessous : le SAM se recalcule en direct selon les deux règles.
+  </div>
+
+  <div class="rules">
+    <div class="rule"><b>Règle 1.</b> On ne conserve que les 25 années où le salaire retenu est le plus élevé ; les autres sont écartées.</div>
+    <div class="rule"><b>Règle 2.</b> Chaque salaire est retenu dans la limite du PASS de son année (au-delà, c'est le PASS qui est retenu).</div>
+  </div>
+
+  <div class="toolbar">
+    <span id="src" class="src load"><span class="dot"></span><span id="src-txt">Chargement des PASS…</span></span>
+    <button class="reset" id="reset" type="button">Réinitialiser la carrière</button>
+  </div>
+  <div class="err" id="err"></div>
+
+  <h2>Carrière et calcul</h2>
+  <table>
+    <thead>
+      <tr>
+        <th class="l">Année</th>
+        <th>Salaire brut (modifiable)</th>
+        <th>PASS de l'année</th>
+        <th>Salaire retenu</th>
+        <th class="l">Statut</th>
+      </tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+  <div class="cards">
+    <div class="card"><div class="lab">Années prises en compte</div><div class="val" id="c-nb">—</div></div>
+    <div class="card"><div class="lab">Somme des salaires retenus</div><div class="val" id="c-som">—</div></div>
+    <div class="card sam"><div class="lab">SAM = moyenne des 25 meilleures</div><div class="val" id="c-sam">—</div></div>
+  </div>
+
+  <p class="note">
+    Simplification pédagogique : le calcul applique le plafonnement au PASS et la sélection des 25 meilleures années,
+    mais n'intègre pas les coefficients de revalorisation annuelle appliqués dans le calcul réel de la CNAV.
+  </p>
+
+  <footer>
+    TMK Performances · N° Siret : 49841924100027 · Code NAF : 8559A · Document pédagogique
+  </footer>
+</div>
+
+<script>
+const CONFIG = {
+  url:   "https://ibkvyjlglwufxvzxnysa.supabase.co",
+  key:   "sb_publishable_xUfZHSOHf4TnBRRyzU_qJA_TcXIMSKX",
+  table: "pass_annuel"
+};
+
+// PASS vérifiés (valeur de secours si Supabase est injoignable)
+const PASS_SECOURS = {
+  2000:26892,2001:27349,2002:28224,2003:29184,2004:29712,2005:30192,2006:31068,
+  2007:32184,2008:33276,2009:34308,2010:34620,2011:35352,2012:36372,2013:37032,
+  2014:37548,2015:38040,2016:38616,2017:39228,2018:39732,2019:40524,2020:41136,
+  2021:41136,2022:41136,2023:43992,2024:46368,2025:47100,2026:48060
+};
+
+// Carrière fictive par défaut (salaires bruts annuels, modifiables)
+const CARRIERE_DEFAUT = {
+  2000:19000,2001:20000,2002:21000,2003:22500,2004:24000,2005:25500,2006:27000,
+  2007:28500,2008:30000,2009:31500,2010:33000,2011:34500,2012:36000,2013:38000,
+  2014:40000,2015:42000,2016:44000,2017:46000,2018:48000,2019:50000,2020:52000,
+  2021:54000,2022:56000,2023:58000,2024:60000,2025:61000,2026:62000
+};
+const N_MEILLEURES = 25;
+
+let PASS = {};
+let salaires = {};
+const eur = n => Math.round(n).toLocaleString('fr-FR') + " €";
+
+async function chargerPASS(){
+  try{
+    const u = CONFIG.url + "/rest/v1/" + CONFIG.table +
+              "?select=annee,montant_eur&order=annee.asc&apikey=" + encodeURIComponent(CONFIG.key);
+    const r = await fetch(u, { headers: { "Accept": "application/json" } });
+    if(!r.ok) throw new Error("HTTP " + r.status);
+    const data = await r.json();
+    if(!Array.isArray(data) || data.length === 0) throw new Error("table vide");
+    PASS = {};
+    data.forEach(row => { PASS[row.annee] = Number(row.montant_eur); });
+    majSource("supabase");
+  }catch(e){
+    PASS = Object.assign({}, PASS_SECOURS);
+    majSource("secours", e.message);
+  }
+}
+
+function majSource(type, detail){
+  const el = document.getElementById("src");
+  const txt = document.getElementById("src-txt");
+  el.className = "src " + (type === "supabase" ? "supabase" : "secours");
+  txt.textContent = type === "supabase"
+    ? "PASS chargés depuis Supabase (" + Object.keys(PASS).length + " années)"
+    : "PASS : valeurs de secours (Supabase injoignable)";
+  if(type === "secours" && detail){
+    const err = document.getElementById("err");
+    err.style.display = "block";
+    err.textContent = "Connexion Supabase impossible (" + detail + ") — le simulateur utilise les valeurs de secours vérifiées.";
+  } else {
+    document.getElementById("err").style.display = "none";
+  }
+}
+
+function calculer(){
+  const annees = Object.keys(salaires).map(Number).filter(a => PASS[a] != null).sort((a,b)=>a-b);
+  const lignes = annees.map(a => {
+    const sal = Number(salaires[a]) || 0;
+    const plafond = PASS[a];
+    const retenu = Math.min(sal, plafond);
+    return { annee:a, sal, plafond, retenu, plafonne: sal > plafond };
+  });
+  // sélection des 25 meilleures (par salaire retenu décroissant)
+  const tri = [...lignes].sort((x,y)=> y.retenu - x.retenu);
+  const gardes = new Set(tri.slice(0, N_MEILLEURES).map(l=>l.annee));
+  lignes.forEach(l => l.ecarte = !gardes.has(l.annee));
+
+  const retenus = lignes.filter(l=>!l.ecarte);
+  const somme = retenus.reduce((s,l)=>s+l.retenu,0);
+  const sam = retenus.length ? somme / retenus.length : 0;
+  return { lignes, nb: retenus.length, somme, sam };
+}
+
+function rendre(){
+  const { lignes, nb, somme, sam } = calculer();
+  const tb = document.getElementById("rows");
+  tb.innerHTML = lignes.map(l => {
+    let badge, cls = "";
+    if(l.ecarte){ badge = '<span class="badge b-ecart">Écartée</span>'; cls = "ecart"; }
+    else if(l.plafonne){ badge = '<span class="badge b-plaf">Plafonnée au PASS</span>'; }
+    else { badge = '<span class="badge b-reel">Retenue</span>'; }
+    return `<tr class="${cls}">
+      <td class="l">${l.annee}</td>
+      <td><input class="sal" type="number" min="0" step="500" value="${l.sal}" data-a="${l.annee}"></td>
+      <td>${eur(l.plafond)}</td>
+      <td><b>${l.ecarte ? "—" : eur(l.retenu)}</b></td>
+      <td class="l">${badge}</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById("c-nb").textContent = nb;
+  document.getElementById("c-som").textContent = eur(somme);
+  document.getElementById("c-sam").textContent = eur(sam);
+
+  tb.querySelectorAll("input.sal").forEach(inp => {
+    inp.addEventListener("input", e => {
+      salaires[Number(e.target.dataset.a)] = Number(e.target.value) || 0;
+      recalcSansRerendre();
+    });
+  });
+}
+
+// recalcule les totaux + statuts sans reconstruire les inputs (garde le focus pendant la saisie)
+function recalcSansRerendre(){
+  const { lignes, nb, somme, sam } = calculer();
+  const map = {}; lignes.forEach(l => map[l.annee] = l);
+  document.querySelectorAll("#rows tr").forEach(tr => {
+    const inp = tr.querySelector("input.sal"); if(!inp) return;
+    const l = map[Number(inp.dataset.a)];
+    const tds = tr.querySelectorAll("td");
+    tds[3].innerHTML = "<b>" + (l.ecarte ? "—" : eur(l.retenu)) + "</b>";
+    let badge;
+    if(l.ecarte){ badge = '<span class="badge b-ecart">Écartée</span>'; tr.classList.add("ecart"); }
+    else if(l.plafonne){ badge = '<span class="badge b-plaf">Plafonnée au PASS</span>'; tr.classList.remove("ecart"); }
+    else { badge = '<span class="badge b-reel">Retenue</span>'; tr.classList.remove("ecart"); }
+    tds[4].innerHTML = badge;
+  });
+  document.getElementById("c-nb").textContent = nb;
+  document.getElementById("c-som").textContent = eur(somme);
+  document.getElementById("c-sam").textContent = eur(sam);
+}
+
+function reinitialiser(){
+  salaires = Object.assign({}, CARRIERE_DEFAUT);
+  rendre();
+}
+
+document.getElementById("reset").addEventListener("click", reinitialiser);
+
+(async function init(){
+  salaires = Object.assign({}, CARRIERE_DEFAUT);
+  await chargerPASS();
+  rendre();
+})();
+</script>
+</body>
+</html>
