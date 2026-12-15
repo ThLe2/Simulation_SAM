@@ -182,7 +182,17 @@ function majSource(type, detail){
   }
 }
 
+const CLE_SAISIES = "tmk_saisies:" + location.pathname;
+function sauverSaisies(){ try{ localStorage.setItem(CLE_SAISIES, JSON.stringify(salaires)); }catch(e){} }
+function lireSaisies(){
+  try{
+    const sv = JSON.parse(localStorage.getItem(CLE_SAISIES) || "null");
+    if(sv && typeof sv === "object") Object.keys(sv).forEach(a => { if(a in salaires) salaires[a] = Number(sv[a]) || 0; });
+  }catch(e){}
+}
+
 function calculer(){
+  sauverSaisies();
   const annees = Object.keys(salaires).map(Number).filter(a => PASS[a] != null).sort((a,b)=>a-b);
   const lignes = annees.map(a => {
     const sal = Number(salaires[a]) || 0;
@@ -259,9 +269,16 @@ document.getElementById("reset").addEventListener("click", reinitialiser);
 
 (async function init(){
   salaires = Object.assign({}, CARRIERE_DEFAUT);
+  lireSaisies();
   await chargerPASS();
   rendre();
 })();
+</script>
+<script>/* TMK — bouton d'effacement des saisies */
+(function(){try{var b=document.createElement("button");b.type="button";b.textContent="Effacer mes saisies";
+b.setAttribute("style","position:fixed;right:14px;bottom:14px;z-index:9999;padding:7px 12px;border-radius:8px;border:1px solid #b9a7c2;background:#fff;color:#5b2a6e;font:600 13px/1.2 system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.12)");
+b.addEventListener("click",function(){try{localStorage.removeItem("tmk_saisies:"+location.pathname);}catch(e){}location.reload();});
+document.body.appendChild(b);}catch(e){}})();
 </script>
 </body>
 </html>
